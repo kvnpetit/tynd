@@ -1,6 +1,6 @@
 # Rust crates
 
-This directory owns Rust-only workspace crates.
+Start with the [fork guide](../CONTRIBUTING.md) to build and test these Rust crates.
 
 - `host` contains the native WebView host.
 - `runtime` contains the Bun-backed executable.

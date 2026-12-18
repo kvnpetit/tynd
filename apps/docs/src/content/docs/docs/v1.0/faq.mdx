@@ -103,18 +103,14 @@ Yes — both work. `EventSource` is built on `fetch` streaming. `WebSocket` is a
 
 Yes. Every backend runs on Bun and has its Node-compatible APIs.
 
-## How do I deploy the docs themselves?
+## How do I build the docs locally?
 
-`apps/docs/` is an Astro + Starlight site. Build with `bun run build`; the build generates the static pages and the Pagefind search index, and the site is published to GitHub Pages. The docs deployment workflow builds and deploys the site.
+Run `bun run --cwd apps/docs build` from the repository root. Then run `bun run --cwd apps/docs check:links`. The build writes the site and search index to `apps/docs/dist`.
 
-## Where do I report bugs?
+## Where can I report bugs or ask questions?
 
-[GitHub Issues](https://github.com/kvnpetit/tynd/issues). Include the output of `tynd info --verbose` and `tynd validate`.
+The original project no longer handles support requests. Contact the maintainers of your fork. For security concerns, follow their private reporting process.
 
-## Where do I ask questions?
+## How can I continue development?
 
-[GitHub Discussions](https://github.com/kvnpetit/tynd/discussions).
-
-## Can I contribute?
-
-Yes — see [CONTRIBUTING.md](https://github.com/kvnpetit/tynd/blob/main/CONTRIBUTING.md) in the repo. The monorepo is hybrid Bun + Cargo; contributions to both sides welcome.
+Fork the repository and follow the [fork guide](https://github.com/kvnpetit/tynd/blob/main/CONTRIBUTING.md). It covers local builds, tests, generated files and releases.

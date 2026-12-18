@@ -1,0 +1,21 @@
+---
+import { SITE } from "../lib/site";
+---
+
+<aside data-pagefind-ignore>
+  {SITE.maintenance} <a href={SITE.links.forkGuide}>Maintain a fork</a>
+</aside>
+
+<style>
+  aside {
+    padding: 0.75rem 1rem;
+    background: var(--sl-color-bg-sidebar, var(--bg-muted));
+    color: var(--sl-color-text, var(--fg));
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+</style>

@@ -3,26 +3,14 @@ title: Introduction
 description: "Tynd is a desktop-app framework with a Bun TypeScript backend and a native WebView front-end."
 ---
 
-import { Aside, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid } from '@astrojs/starlight/components';
 import DocCard from '@/components/DocCard.astro';
 
 # Tynd
 
-**TypeScript application DX. Native Rust tooling and host. One distributable desktop app.**
+Tynd runs your TypeScript backend on Bun and displays your frontend in a native WebView. The frontend infers remote procedure call (RPC) types from `typeof backend`.
 
-Tynd is a desktop-app framework with a **TypeScript backend running on Bun** and a native WebView front-end. Your frontend and backend are both TypeScript. RPC types flow from `typeof backend` — no codegen, no IDL, no schema file.
-
-```bash
-bunx @tynd/cli create my-app
-```
-
-<Aside type="note">
-  **New here?** Start with the [5-minute quickstart](/docs/v1.0/getting-started) — scaffold an app, run it with HMR, ship a binary.
-</Aside>
-
-<Aside type="tip">
-  **v1.0 highlights.** First stable release. Stable core RPC/event primitives, package-owned OS plugins, official SQLite/PTY/audio/AI/media plugins, capability ACLs, multi-window support, native installers, signed updates, and one Bun runtime.
-</Aside>
+Follow the [installation guide](/docs/v1.0/getting-started/installation) to run an app. To work on the framework itself, start with the [fork guide](https://github.com/kvnpetit/tynd/blob/main/CONTRIBUTING.md).
 
 ## At a glance
 

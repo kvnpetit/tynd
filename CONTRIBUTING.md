@@ -1,37 +1,30 @@
-# 🤝 Contributing to Tynd
+# Maintain a fork of Tynd
 
-Thanks for helping! This guide covers the dev loop, code style, documentation expectations, commit conventions, and the PR process.
+Tynd no longer accepts changes upstream. Use this guide to build a fork, verify generated files and prepare an independent release.
 
-## Licensing
+## Set up your fork
 
-By opening a pull request, you agree that your contribution is licensed under the [Apache License 2.0](./LICENSE) — same license as the rest of the project. No separate contributor agreement is needed.
+Clone your fork and run the commands below from the repository root.
 
----
+1. Install the versions in [`.bun-version`](.bun-version), [`.node-version`](.node-version) and [`rust-toolchain.toml`](rust-toolchain.toml). The workspace pins Rust 1.100.0. CI also checks the minimum supported compiler, Rust 1.95.
+2. Install the [native build tools for your platform](apps/docs/src/content/docs/docs/v1.0/getting-started/installation.mdx). On Ubuntu, run `bash scripts/install-linux-ci-deps.sh xvfb xauth libasound2-dev` to match the test runner.
+3. Run `bun install --frozen-lockfile`. Keep the committed lockfiles for your first build.
 
-## Setup
-
-Use the repository versions in `.bun-version`, `.node-version`, and `rust-toolchain.toml` for local development. Node.js runs the documentation tooling and npm release steps. Bun runs the application backend and the TypeScript tests.
-
-```bash
-git clone https://github.com/kvnpetit/tynd
-cd tynd
-bun install
-```
-
-Linux system deps (match CI):
+Build the command-line tools and verify that the local executable prints its version.
 
 ```bash
-sudo apt-get install -y \
-  libgtk-3-dev libwebkit2gtk-4.1-dev \
-  libjavascriptcoregtk-4.1-dev libsoup-3.0-dev \
-  libxdo-dev libxss-dev libpipewire-0.3-dev \
-  libgbm-dev libdrm-dev libclang-dev libxcb1-dev libxrandr-dev \
-  libdbus-1-dev libwayland-dev libegl-dev
+cargo build --locked -p tynd-cli --bins -p tynd-bundler
+cargo run --locked -p tynd-cli --bin tynd -- --version
 ```
 
-Install Rust (1.95 or newer, via [rustup](https://rustup.rs)) for repository development and for any Tynd app: every app's host is compiled with `cargo`, and the native CLI does not download/manage a toolchain. Bun is required for application TypeScript, project commands, config, and package workflows.
+Run the [workspace checks](#verify-commands) and [dependency audits](SECURITY.md) before updating packages. Record the commit, tool versions and any failing commands so you can reproduce the starting point.
 
----
+## Prepare the fork for contributors
+
+- Set reviewers in [CODEOWNERS](.github/CODEOWNERS). Publish private reporting contacts in [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Update repository links, package metadata and [site settings](apps/docs/src/lib/site.ts). Review the Pages workflow before deploying.
+- Document which versions you support. Update the README and site notice when you start providing updates.
+- Review the [license](LICENSE) and [notices](NOTICE) before distributing modified copies.
 
 ## Repository layout
 
@@ -68,75 +61,64 @@ The workspace owns the baseline config:
 
 Keep package-level config only when it changes behavior for that package. Current examples are package `tsconfig.json` path aliases, package `biome.json` include/exclude lists, and the plugin SDK `clippy.toml` files that enable published-API linting.
 
----
+## Develop and verify a change
 
-## Dev loop
-
-Every non-trivial change follows this loop:
-
-1. **Design** — restate the goal, note TS / Rust / both, note IPC / packaging / cache impacts.
-2. **Develop** — smallest surface that solves the problem; reuse existing helpers, don't add abstractions for hypothetical needs.
-3. **Verify** — run the checks below until clean.
-4. **Review the diff** — `git status` + `git diff`; read every hunk; remove dead code, stray prints.
-5. **Build** — rebuild affected Rust tooling/host/bundler binaries or run `tynd build` against a playground.
-6. **Document** — update docs in the **same commit** as the code (see "Docs" below).
+Trace the affected API through the TypeScript and Rust code. Rebuild the relevant tools, test the change in an app and document the behavior in the same commit.
 
 ### Verify commands
 
+Run the workspace checks and plugin tests. Use `bun run fix` separately to apply formatting changes.
+
 ```bash
-bun run check         # Biome, generated-file drift, tsc, docs typecheck, cargo check, `bun run test`
-bun run test:plugins  # plugin tests (`bun test plugins`)
-bun run fix           # apply Biome and Rust formatting fixes
+bun run check
+bun run test:plugins
 ```
 
-CI also runs these; run the ones your change touches:
+Run the native checks for changes to Rust code. Install the version of `cargo-deny` in the [audit workflow](.github/workflows/supply-chain.yml). Run `actionlint` after editing a workflow.
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo clippy --locked -p tynd-host --features api-all --all-targets -- -D warnings
 cargo test --locked --workspace --features tynd-host/api-all,tynd-plugin-audio/capture
-cargo deny --locked check  # advisories, licenses, bans, sources (deny.toml)
-actionlint                 # after editing .github/workflows
+cargo deny --locked check
 ```
 
 ### Regenerate derived files
 
-Never edit generated files by hand. `bun run check` fails when the API or MCP catalog drifts; CI also fails when the `host-src` mirror drifts:
+Edit the source files first. Run the corresponding generator when changing APIs, documentation, host dependencies or plugin SDK crates. The docs build also refreshes the text exports.
 
 ```bash
-bun scripts/gen-api-catalog.ts               # API catalog, config schema and config types (from crates/host/Cargo.toml, plugins/catalog.json, crates/cli/src/config/model.rs)
-bun run gen:mcp-catalog                      # packages/mcp/catalog/ (see "MCP" below)
-bun run sync:host-src                        # packages/host-src/native/ (see "host-src mirror" below)
-bun run --cwd packages/plugin-sdk sync       # packages/plugin-sdk/native/ and native-macros/ (gitignored)
-cd apps/docs && bun run scripts/build-llms-txt.ts  # llms*.txt under apps/docs/public/
+bun run gen:api-catalog
+bun run gen:mcp-catalog
+bun run sync:host-src
+bun run --cwd packages/plugin-sdk sync
+bun run --cwd apps/docs build
 ```
 
-### Build commands
+### Test a local build
+
+Build the runtime separately when you change the host. The CLI and Model Context Protocol (MCP) server live in `crates/cli`. Their npm packages contain launchers.
 
 ```bash
-cargo build -p tynd-cli --bins
-cargo build -p tynd-bundler
-cargo build -p tynd-runtime --release
+cargo build --locked -p tynd-runtime --release
 ```
 
-The CLI/MCP implementation lives in `crates/cli`; `packages/cli` and `packages/mcp` only validate their launchers/types. Build native tooling with Cargo. Bun package builds check the JavaScript facades and TypeScript config surface.
-
-### Validate against a sample app
-
-Exercise GUI behavior (windows, menus, tray, dialogs, and WebView rendering) by hand in a sample app. Scaffold one with the CLI:
+Create a sample app outside the workspace with the local CLI. Run these commands from the repository root with Cargo's default target directory. Choose an unused directory for the sample.
 
 ```bash
-bunx @tynd/cli create sample-app
-cd sample-app && bun run dev
+cli="$PWD/target/debug/tynd"
+cd ..
+"$cli" create tynd-sample
+cd tynd-sample
+"$cli" dev
 ```
 
----
+Check the sample's dependencies before testing local package changes. Scaffolding with a local CLI can still resolve published packages.
 
-## Docs — update in the same commit
+## Update the documentation
 
-Docs drift silently. After any user-visible feature/fix/behavior change, update
-the relevant files under `apps/docs` **in the same commit** as the code:
+Use this table to find the documentation affected by your change.
 
 | File | Update when |
 |---|---|
@@ -150,9 +132,7 @@ the relevant files under `apps/docs` **in the same commit** as the code:
 | Docs site — [troubleshooting](https://kvnpetit.github.io/tynd/docs/v1.0/troubleshooting) | New user-facing failure mode or error message. |
 | Docs site — [code signing](https://kvnpetit.github.io/tynd/docs/v1.0/guides/code-signing) | Signing / notarization workflow changed. |
 
-Doc-only PRs skip the build step but never skip this table.
-
----
+Build the docs and check internal links before submitting changes. See [Docs site](#docs-site-appsdocs).
 
 ## Code style
 
@@ -213,8 +193,6 @@ Each extraction must document its dependency direction and regenerate the `host-
 
 No smart quotes (`"` `"` `'` `'`), no Unicode arrows (`→`, `←`, `⇒`). Use ASCII (`->`, `<-`, `=>`). Em-dash `—` is fine as prose punctuation; banned as a `:`/`-` replacement in tables or headers.
 
----
-
 ## Commit style
 
 Conventional Commits — used to structure the changelog at release time:
@@ -232,23 +210,16 @@ Scope when useful: `feat(cli): …`, `fix(core): …`, `fix(host): …`.
 
 **Never push without explicit authorization.** Local commits are fine; `git push` / `--force` / tag push / PR creation / release publish all require a direct ask.
 
----
+## Review changes in your fork
 
-## Pull requests
-
-1. Fork and branch from `main`.
-2. Run `bun run check` locally before opening.
-3. Open the PR against `main`. CI checks the workspace on Ubuntu and runs native lint and tests on Windows and macOS. Pushes to `main` also build and launch a packaged app on all three platforms.
-4. Ensure the [Docs update table](#docs--update-in-the-same-commit) was followed.
-5. Explicitly flag any runtime-heavy API changes (`terminal`, `workers`, `http`, `sidecar`, PTY streams) in the PR description so reviewers exercise them by hand.
-6. One maintainer approval before merge.
+Open pull requests against your fork's default branch. List the checks you ran and platforms you could not test. For streaming, terminal or worker changes, include steps to reproduce the behavior in an app.
 
 ### GitHub Actions
 
 | Workflow | Run conditions and checks |
 | --- | --- |
 | [CI](.github/workflows/ci.yml) | Pull requests and pushes to `main`. Checks formatting, lints, tests, host feature combinations, package mirrors and the Rust 1.95 minimum. PRs build the docs and check links. Pushes build and launch a packaged app on Linux, macOS and Windows, including native menu and tray checks on macOS and Windows. |
-| [Supply chain](.github/workflows/supply-chain.yml) | Runs `cargo deny` on relevant Cargo or audit config changes, weekly and on demand. Checks RustSec advisories, licenses, dependency bans and sources. Dependabot version updates are disabled. |
+| [Supply chain](.github/workflows/supply-chain.yml) | Runs `cargo deny` on relevant changes and manual requests. Add a schedule to this workflow to resume periodic audits. Checks RustSec advisories, licenses, dependency bans and sources. Dependabot version updates are disabled. |
 | [Docs deploy](.github/workflows/docs-deploy.yml) | Builds the site, checks links and deploys to GitHub Pages after relevant pushes to `main` or a manual run. |
 | [Release validation](.github/workflows/release-validation.yml) | Builds the six native tooling targets after relevant pushes to `main` or a manual run. Checks distribution packages, bundler checksums and GitHub build attestations. |
 
@@ -262,19 +233,17 @@ New updates supersede older CI runs for the same PR. Each `main` commit has its 
 - No speculative error handling or dead abstraction layers.
 - Bun-first primitives used when available.
 
----
-
 ## `host-src` mirror
 
-`packages/host-src/native/` is a generated mirror of `crates/host/`, `crates/runtime/` and the Rust crates they depend on (under `native/vendor/`), published as `@tynd/host-src` for out-of-workspace app-specific host builds. Edits go to the crates; the mirror is regenerated from there and committed (CI fails on drift).
+`packages/host-src/native/` is a generated mirror of `crates/host/`, `crates/runtime/` and the Rust crates they depend on (under `native/vendor/`), published as `@tynd/host-src` for out-of-workspace app-specific host builds. Edits go to the crates; the sync script regenerates the mirror. Git tracks only `native/Cargo.lock` inside the mirror.
 
 ```bash
 bun run sync:host-src  # regenerate packages/host-src/native/ from crates/
 ```
 
-The sync script (`packages/host-src/scripts/sync.ts`) flattens `workspace = true` references to concrete versions read from the root `Cargo.toml`, since the published crate has no workspace ancestor.
+When changing shared dependency versions, check the [CLI manifest generator](crates/cli/src/project/custom_host/manifest.rs). Run `cargo test --locked -p tynd-cli workspace_dependencies_match_root_manifest` and `bun test scripts/host-src-lock.test.ts` to verify both copies.
 
----
+The sync script (`packages/host-src/scripts/sync.ts`) flattens `workspace = true` references to concrete versions read from the root `Cargo.toml`, since the published crate has no workspace ancestor.
 
 ## Area notes
 
@@ -362,11 +331,11 @@ bun run check:links  # after a build: verify internal links
 
 Content style: English only, active voice, code samples that run as written, valid cross-links and anchors, compressed screenshots, and no formatting churn in content-only PRs.
 
----
+## Publish from a fork
 
-## Releases
+The workflows target the original `@tynd` npm scope. Choose a scope you control. Update package names, dependency pins, launchers, templates and release checks together. Configure your own `release` environment and npm credentials.
 
-Maintainers publish releases manually from GitHub Actions. The release workflows pin the npm CLI separately from the Node.js runtime. [Framework workflow](.github/workflows/release.yml) · [Standalone plugins workflow](.github/workflows/release-plugins.yml)
+Run Release validation before publishing. Trigger publication manually from GitHub Actions. The release workflows pin the npm CLI separately from the Node.js runtime. [Framework workflow](.github/workflows/release.yml) · [Standalone plugins workflow](.github/workflows/release-plugins.yml)
 
 1. Update the package versions, exact tooling pins, Cargo versions, lockfiles and changelog for the scope being released.
 2. Push the release commit to `main` and wait for CI on that exact commit.
@@ -381,10 +350,4 @@ Changes to the framework release build configuration on `main` trigger **Release
 
 Both Linux tooling targets use Ubuntu 24.04 runners, with a native ARM64 runner for Linux ARM64. The x64 Windows runner uses Visual Studio Developer PowerShell to cross-compile the Windows ARM64 tooling. Standalone plugin validation also uses Ubuntu 24.04 and the shared CI system dependencies, including the ALSA headers required by the audio plugin's published features.
 
-Contributors don't touch versions — only maintainers cut releases.
-
----
-
-## Questions?
-
-Open an [issue](https://github.com/kvnpetit/tynd/issues), a [GitHub Discussion](https://github.com/kvnpetit/tynd/discussions), or a draft PR. For architectural context, the [docs site concepts section](https://kvnpetit.github.io/tynd/docs/v1.0/concepts/architecture) covers IPC, the TYNDPKG format, generated staging, and Bun runtime.
+See the [architecture guide](apps/docs/src/content/docs/docs/v1.0/concepts/architecture.mdx) for host startup and communication between processes.

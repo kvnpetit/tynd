@@ -20,7 +20,7 @@ const PUBLIC = join(PROJECT, "public");
 
 const SITE_URL = SITE.url;
 const SITE_NAME = SITE.name;
-const SITE_TAGLINE = SITE.description;
+const SITE_TAGLINE = `${SITE.maintenance} [Maintain a fork](${SITE.links.forkGuide})`;
 
 const CONTENT = join(DOCS, LATEST_SLUG);
 

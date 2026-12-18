@@ -29,7 +29,7 @@ export default defineConfig({
       description: SITE.description,
       favicon: "/favicon.ico",
       social: [{ icon: "github", label: "GitHub", href: SITE.links.github }],
-      editLink: { baseUrl: `${SITE.links.github}/edit/main/apps/docs/src/content/docs/` },
+      components: { Banner: "./src/components/MaintenanceNotice.astro" },
       customCss: ["./src/styles/starlight.css"],
       sidebar: buildSidebar(),
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },

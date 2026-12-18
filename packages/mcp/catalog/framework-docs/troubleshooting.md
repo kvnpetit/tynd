@@ -217,7 +217,7 @@ bunx @tynd/mcp serve --allow-launch
 
 Enable only the capability needed by the client.
 
-## Still blocked
+## Collect diagnostics for a fork
 
 Create a metadata-only bundle and include the relevant command error. Project and config contents are never copied into the archive:
 
@@ -227,4 +227,4 @@ tynd info --json
 tynd validate --json
 ```
 
-Then open a [GitHub issue](https://github.com/kvnpetit/tynd/issues).
+Review the output for sensitive details. Share the steps and diagnostics with the maintainer of your fork.

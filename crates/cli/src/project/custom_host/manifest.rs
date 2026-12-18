@@ -70,8 +70,8 @@ const WORKSPACE_PACKAGE: &[(&str, &str)] = &[
 /// same name (checked by a unit test) so plugins build against the versions
 /// they are developed and tested with.
 const WORKSPACE_DEPENDENCIES: &[(&str, &str)] = &[
-    ("serde", r#"{ version = "1.0.229", features = ["derive"] }"#),
-    ("serde_json", r#""1.0.154""#),
+    ("serde", r#"{ version = "1.0.230", features = ["derive"] }"#),
+    ("serde_json", r#""1.0.157""#),
     ("parking_lot", r#""0.13""#),
     ("base64", r#""0.23""#),
     ("bon", r#""3""#),

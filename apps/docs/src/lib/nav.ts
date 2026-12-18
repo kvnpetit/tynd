@@ -41,11 +41,11 @@ export const FOOTER_LINKS: ReadonlyArray<{
     ],
   },
   {
-    title: "Community",
+    title: "Project",
     items: [
       { label: "GitHub", href: SITE.links.github, external: true },
-      { label: "Issues", href: SITE.links.issues, external: true },
-      { label: "Discussions", href: SITE.links.discussions, external: true },
+      { label: "Maintain a fork", href: SITE.links.forkGuide, external: true },
+      { label: "Security policy", href: SITE.links.security, external: true },
     ],
   },
 ];

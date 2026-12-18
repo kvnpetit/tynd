@@ -1,6 +1,6 @@
 # @tynd/host-src
 
-Generated Rust source mirror of the Tynd host, packaged as an npm module.
+This package mirrors the Rust host sources. Edit the crates in the repository root and regenerate the mirror. See the [fork guide](../../CONTRIBUTING.md#host-src-mirror) for verification steps.
 
 This package contains the self-contained Rust host, Bun runtime, and internal
 crate sources that `@tynd/cli` compiles with cargo into every app's host.
@@ -13,14 +13,15 @@ crate sources that `@tynd/cli` compiles with cargo into every app's host.
 - `scripts/sync.ts` — regenerates `native/` from `crates/host/`,
   `crates/runtime/`, the crates they depend on, and the workspace `Cargo.toml`.
 
-## Maintenance
+## Regenerate the mirror
 
-Run these commands from `packages/host-src`:
+Run `bun run sync:host-src` from the repository root. The script replaces generated sources and derives the mirror lockfile from the root lockfile. Save edits in the original crates before running it.
+
+Verify the result from the repository root.
 
 ```bash
-bun run sync     # regenerate native/
-bun run lock     # regenerate native/Cargo.lock
-bun run prepack  # run the package's prepack sync
+bun test scripts/host-src-lock.test.ts
+git diff -- packages/host-src/native/Cargo.lock
 ```
 
 `tynd create` and `tynd init` add this package to the app's `devDependencies`

@@ -62,9 +62,7 @@ Inside the child, `tyndWebview.label()` returns `"preview"` while
 Closing the parent closes every child and cancels their streams.
 
 On Linux, root and child WebViews use the same GTK composition path. Native
-composition works on X11, XWayland, and pure Wayland. Maintainers validate X11
-and pure Wayland through explicit local/manual release runs; automated CI never
-starts a compositor or WebView.
+composition works on X11, XWayland, and pure Wayland. Test window composition on both X11 and native Wayland before releasing a fork.
 
 ## Enumerate + close
 

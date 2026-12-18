@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to file a bug report. Please fill out the form below — the more detail, the faster we can fix it.
+        Report bugs in the fork you use. Include the affected version and steps to reproduce the problem.
 
-        For security vulnerabilities, do **not** file a public issue — see [`SECURITY.md`](https://github.com/kvnpetit/tynd/blob/main/SECURITY.md).
+        For vulnerabilities, follow your fork's private reporting process.
 
   - type: textarea
     id: description

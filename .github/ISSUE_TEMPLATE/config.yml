@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions and discussion
-    url: https://github.com/kvnpetit/tynd/discussions
-    about: Ask questions, share ideas, or get help from the community.
-  - name: Security vulnerability
-    url: https://github.com/kvnpetit/tynd/security/advisories/new
-    about: Report a security issue privately. Please do not file a public issue.
+  - name: Maintain a fork
+    url: https://github.com/kvnpetit/tynd/blob/main/CONTRIBUTING.md
+    about: Build and test a fork of the original project.
+  - name: Security policy
+    url: https://github.com/kvnpetit/tynd/blob/main/SECURITY.md
+    about: Check support status and reporting guidance before sharing sensitive details.

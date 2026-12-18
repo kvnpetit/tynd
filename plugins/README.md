@@ -6,8 +6,8 @@ Tynd separates plugins by ownership and runtime role:
 
 | Kind | Location | Owner | Purpose |
 |---|---|---|---|
-| Official plugins, host-backed | `plugins/host/*` | Tynd core team | Thin facades over optional native host APIs. |
-| Official plugins, standalone | `plugins/standalone/*` | Tynd core team | Higher-level plugins with their own behaviour. |
+| Official plugins, host-backed | `plugins/host/*` | Original Tynd project | Thin facades over optional native host APIs. |
+| Official plugins, standalone | `plugins/standalone/*` | Original Tynd project | Higher-level plugins with their own behaviour. |
 | Community plugins | external package/repository links | Third-party maintainers | Community or vendor plugins resolved through npm, git, or repository links. |
 
 Every capability has exactly one implementation boundary:

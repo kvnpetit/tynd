@@ -1,11 +1,16 @@
 # Tynd
 
+> [!IMPORTANT]
+> **Tynd is no longer maintained.** The project began as an experiment in desktop
+> app development. As AI-assisted development has evolved, the project is being
+> archived. Forks are welcome under the [Apache 2.0 license](LICENSE).
+
 Tynd is a TypeScript-first desktop app framework built on native OS webviews,
 a Rust host and native Rust developer tooling. Bun runs application code.
 
-Documentation: <https://kvnpetit.github.io/tynd/>
+[Documentation](https://kvnpetit.github.io/tynd/) · [Maintain a fork](CONTRIBUTING.md)
 
-## Quick Start
+## Create an app
 
 Tynd needs [Bun](https://bun.sh) and [Rust](https://rustup.rs) 1.95 or newer
 (plus the platform build tools) during development; you write no Rust, but every
@@ -21,7 +26,7 @@ tynd build      # produce the release binary
 See [Installation](https://kvnpetit.github.io/tynd/docs/v1.0/getting-started/installation)
 and [First app](https://kvnpetit.github.io/tynd/docs/v1.0/getting-started/first-app).
 
-## At A Glance
+## How Tynd works
 
 - Application backend, frontend, IPC surface, and config stay TypeScript-first.
 - `tynd`, `tynd-mcp`, `tynd-bundler`, the desktop host, and the runtime are
@@ -103,7 +108,7 @@ Other keys include `extends`, `devCommandArgs`, `protocols`, `sidecars`,
 [config reference](https://kvnpetit.github.io/tynd/docs/v1.0/cli/config) lists
 every key and its default.
 
-## Native Tooling Distribution
+## How Tynd distributes native tools
 
 `@tynd/tooling` selects one platform package through npm
 `optionalDependencies`. Each platform package contains all three developer
@@ -121,19 +126,19 @@ The launcher only forwards arguments and exit status. CLI, MCP protocol
 handling, project orchestration, and native packaging execute in Rust. Bun is
 kept for the TypeScript application backend and project-defined commands.
 
-## Building From Source
+## Build from source
 
 Build the native developer tools:
 
 ```bash
-cargo build --release -p tynd-cli --bins
-cargo build --release -p tynd-bundler
+cargo build --locked --release -p tynd-cli --bins
+cargo build --locked --release -p tynd-bundler
 ```
 
 Build the application host:
 
 ```bash
-cargo build --release -p tynd-runtime
+cargo build --locked --release -p tynd-runtime
 ```
 
 Linux host development dependencies:
@@ -146,13 +151,13 @@ sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev \
   libdbus-1-dev libwayland-dev libegl-dev rpm patchelf
 ```
 
-## Contributing
+## Maintain a fork
 
-The contributor guide covers local checks, GitHub Actions and the manual release process. [Contributor guide](./CONTRIBUTING.md)
+Follow the [fork guide](CONTRIBUTING.md) to build the tools, regenerate package sources and verify a release. See the [security policy](SECURITY.md) for support status and dependency audits.
 
-The changelog tracks changes on `main`. GitHub Releases lists published versions. [Changelog](./CHANGELOG.md) · [GitHub Releases](https://github.com/kvnpetit/tynd/releases)
+Compare the [changelog](CHANGELOG.md) with [published releases](https://github.com/kvnpetit/tynd/releases) before choosing a starting point.
 
-## Repo Layout
+## Repository layout
 
 ```text
 apps/

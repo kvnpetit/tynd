@@ -50,8 +50,8 @@ categories    = [ "gui", "web-programming" ]
 
 [workspace.dependencies]
 # Shared foundations
-serde      = { version = "1.0.229", features = [ "derive" ] }
-serde_json = "1.0.154"
+serde      = { version = "1.0.230", features = [ "derive" ] }
+serde_json = "1.0.157"
 schemars   = "1.2"
 tempfile   = "3.27"
 dirs       = "7"

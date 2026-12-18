@@ -1,47 +1,34 @@
-# Security Policy
+# Security policy
 
-Thanks for helping keep Tynd and its users safe. This document describes how to report a vulnerability and what you can expect from us in return.
+Tynd no longer receives security fixes. No upstream version has active support or a response deadline.
 
-## Supported Versions
+## Report a vulnerability in a fork
 
-| Version | Supported |
-|---------|-----------|
-| 1.x     | Yes       |
+Use the private reporting channel for the fork or application you use. Include the affected commit, platform, plugin versions, impact and reproduction steps. Remove credentials and personal data from logs.
 
-We provide security fixes for the current `1.x` line.
+## Review dependencies before a release
 
-## Reporting a Vulnerability
+The [supply chain workflow](.github/workflows/supply-chain.yml) runs on relevant changes and manual requests. It has no scheduled run. Install the version of `cargo-deny` pinned in that workflow and run these commands from the repository root.
 
-**Please do not open a public GitHub issue for security reports.**
+```bash
+cargo deny --locked check
+bun run sync:host-src
+cargo deny --manifest-path packages/host-src/native/Cargo.toml --locked --config deny.toml check
+```
 
-Open a private GitHub Security Advisory at
-<https://github.com/kvnpetit/tynd/security/advisories/new>.
-Settings -> Security -> Report a vulnerability.
+The first audit covers the workspace, including packaging and signing tools. The second covers the Rust sources distributed to applications. Both use [deny.toml](deny.toml). The smaller graph can report unused exceptions for bundler dependencies.
 
-Please include:
+Review each exception against the current dependency graph. For example, inspect the older Curve25519 dependency across all platforms and features.
 
-- A description of the issue and the impact you believe it has.
-- Steps to reproduce, ideally with a minimal proof-of-concept.
-- Affected versions / commit SHA.
-- Your platform (OS, architecture) and the plugins listed in your `tynd.config.ts`.
-- Whether you'd like public credit (and under what name / handle).
+```bash
+cargo tree --locked --workspace --all-features --target all -i curve25519-dalek@4.1.3
+```
 
-## Response Timeline
+Reassess the AVX-512 exception if you change the compiler channel or signing dependencies. The exception assumes stable Rust. Remove it when the affected dependency leaves the graph.
 
-- **Acknowledgement** within **72 hours** of receipt.
-- **Triage and severity assessment** within **7 days**.
-- **Fix target** for high-severity issues: **14 days** from triage. Lower-severity issues are batched into the next minor release.
-- **Coordinated disclosure** — we'll agree a disclosure date with you before publishing the advisory.
+## Areas to inspect
 
-If you do not hear back within 72 hours, please re-send to make sure the message wasn't lost.
-
-## CVE / GHSA Numbering
-
-Tynd uses **GitHub-issued GHSA identifiers** as the canonical record for each vulnerability. GitHub forwards qualifying advisories to MITRE for CVE assignment, so a CVE may also be issued — both will be referenced in the published advisory and the changelog.
-
-## Scope
-
-**In-scope** — please report:
+Check these boundaries when reviewing a fork.
 
 - Path traversal in the host runtime, IPC handlers, or build-time bundling
   (escaping `app.tyndpkg`, project root, cache directories).
@@ -71,31 +58,6 @@ Tynd uses **GitHub-issued GHSA identifiers** as the canonical record for each vu
 When reporting against the plugin SDK or a plugin, name the package
 (npm package or Rust crate) and its version.
 
-**Out-of-scope** — please do not file these as security reports:
+## Trust boundaries
 
-- DoS via OS-imposed quotas (file handles, memory, disk).
-- Risks inherent to running untrusted plugin code on the user's machine —
-  plugins execute by design with user-level trust. Document the risk in
-  the plugin's README instead. The plugin SDK does not sandbox third-party
-  code.
-- Risks inherent to letting an AI agent operate through `@tynd/mcp` on a
-  developer machine: the agent runs with user-level trust by design.
-- Missing security headers on third-party assets the docs site does not control.
-- Self-XSS or attacks requiring an already-compromised host machine.
-- Findings from automated scanners without a working exploit.
-- Denial of service via deliberately malformed but locally-controlled
-  inputs (e.g., feeding the runtime a 100 GB project file).
-
-## Recognition
-
-Reporters who follow coordinated disclosure are credited in:
-
-- The published GHSA acknowledgments section.
-- The release `CHANGELOG.md` entry for the fix.
-- An optional thank-you in the release announcement, if you'd like one.
-
-We don't run a paid bounty program at this time.
-
-## Maintainer
-
-Security contact: **Kevin Petit** ([@kvnpetit](https://github.com/kvnpetit)).
+Plugins and local development agents run with the developer's permissions. The plugin SDK does not sandbox third-party code. Document the access each plugin requires and review its dependencies before enabling it.

@@ -2,7 +2,7 @@
 
 Native installer, signing, patch, and pack helper used by the Rust `tynd` CLI.
 
-It builds on maintained Rust crates:
+The bundler uses these Rust crates.
 
 - [`tauri-bundler`](https://crates.io/crates/tauri-bundler) for MSI, NSIS,
   DMG, `.app`, `.deb`, `.rpm`, and AppImage output;

@@ -23,13 +23,11 @@ Examples of unacceptable behavior:
 - Publishing others' private information without explicit permission.
 - Other conduct which could reasonably be considered inappropriate in a professional setting.
 
-## Enforcement
+## Report a conduct concern
 
-Project maintainers are responsible for clarifying standards and will take appropriate action in response to any behavior they deem inappropriate.
+The original project no longer reviews reports. Use the private contact listed by the fork or community where the incident occurred. Keep personal information out of public issues.
 
-Reports can be made by opening a private GitHub Security Advisory at <https://github.com/kvnpetit/tynd/security/advisories/new>.
-
-All reports will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter.
+If you maintain a fork, name a contact and explain how you handle confidential reports before accepting contributions.
 
 ## Attribution
 

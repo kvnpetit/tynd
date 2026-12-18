@@ -1,6 +1,5 @@
 <!--
-Thanks for the PR! Fill out the sections below and remove anything irrelevant.
-See the root [CONTRIBUTING.md](https://github.com/kvnpetit/tynd/blob/main/CONTRIBUTING.md) for documentation requirements.
+Target the fork you contribute to. Check its CONTRIBUTING.md for build and documentation requirements.
 -->
 
 ## What

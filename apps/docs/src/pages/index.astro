@@ -83,7 +83,7 @@ const jsonLd = [
       <p class="sub">{SITE.subtagline}</p>
       <div class="actions">
         <Button href={DOCS_HREF}>Get started</Button>
-        <Button href={SITE.links.github} external variant="secondary">Star on GitHub</Button>
+        <Button href={SITE.links.github} external variant="secondary">View source</Button>
       </div>
       <div class="install">{SITE.install}</div>
     </Container>
@@ -100,11 +100,11 @@ const jsonLd = [
   <section class="band">
     <Container size="narrow">
       <SectionTitle
-        title="Ready to build?"
-        description="Scaffold your first app in under a minute."
+        title="Maintain a fork"
+        description="Build the tools locally, check dependencies and prepare a release."
       />
       <div class="cta">
-        <Button href={DOCS_HREF}>Read the docs</Button>
+        <Button href={SITE.links.forkGuide} external>Read the fork guide</Button>
       </div>
     </Container>
   </section>

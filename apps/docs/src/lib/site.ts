@@ -9,6 +9,7 @@ const URL = `${SITE_ORIGIN}${BASE}`;
 
 export const SITE = {
   name: "Tynd",
+  maintenance: "Tynd is no longer maintained. These docs cover the original project.",
   title: "Tynd — Desktop apps in TypeScript",
   description: "Desktop apps in TypeScript. Small native binaries, zero-codegen typed RPC.",
   tagline: "Desktop apps, in TypeScript",
@@ -46,8 +47,8 @@ export const SITE = {
   links: {
     github: REPO,
     releases: `${REPO}/releases`,
-    issues: `${REPO}/issues`,
-    discussions: `${REPO}/discussions`,
+    forkGuide: `${REPO}/blob/main/CONTRIBUTING.md`,
+    security: `${REPO}/blob/main/SECURITY.md`,
     npm: "https://www.npmjs.com/package/@tynd/cli",
   },
   social: {

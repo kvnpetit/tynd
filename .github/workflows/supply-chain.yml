@@ -1,7 +1,5 @@
 name: Supply chain
 
-# Advisory databases change daily, so besides PRs and pushes this also runs on
-# a schedule: a new RUSTSEC entry fails here without needing a code change.
 on:
   pull_request:
     branches: [main]
@@ -17,8 +15,6 @@ on:
       - "**/Cargo.toml"
       - "deny.toml"
       - ".github/workflows/supply-chain.yml"
-  schedule:
-    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 concurrency:

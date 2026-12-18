@@ -1,6 +1,7 @@
 ---
 // Shell for the non-docs pages (landing, changelog, 404): head metadata, header, footer.
 import "../styles/site.css";
+import MaintenanceNotice from "../components/MaintenanceNotice.astro";
 import SiteFooter from "../components/site/SiteFooter.astro";
 import SiteHeader from "../components/site/SiteHeader.astro";
 import { SITE, withBase } from "../lib/site";
@@ -74,6 +75,7 @@ const robots = noindex ? "noindex,follow" : "index,follow,max-image-preview:larg
   <body>
     <div class="shell">
       <SiteHeader />
+      <MaintenanceNotice />
       <main id="main-content">
         <slot />
       </main>
